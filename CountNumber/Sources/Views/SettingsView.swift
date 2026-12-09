@@ -4,6 +4,15 @@ struct SettingsView: View {
     @EnvironmentObject private var settings: SettingsStore
     @State private var newPayment = ""
     @State private var newRefund = ""
+    @FocusState private var focusedField: Field?
+
+    private enum Field: Hashable {
+        case rate
+        case payment(Int)
+        case refund(Int)
+        case newPayment
+        case newRefund
+    }
 
     var body: some View {
         NavigationStack {
@@ -14,6 +23,7 @@ struct SettingsView: View {
                         TextField("0.048", value: $settings.exchangeRate, format: .number)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
+                            .focused($focusedField, equals: .rate)
                         Text("人民币")
                     }
                     Text("仅用于换算展示，不影响日元金额记录")
@@ -27,8 +37,9 @@ struct SettingsView: View {
                             TextField("名称",
                                       text: Binding(get: { settings.paymentMethods[index] },
                                                     set: { settings.paymentMethods[index] = $0 }))
+                                .focused($focusedField, equals: .payment(index))
                             Button {
-                                dismissKeyboard()
+                                focusedField = nil
                                 settings.paymentMethods.remove(at: index)
                             } label: {
                                 Image(systemName: "trash")
@@ -40,6 +51,7 @@ struct SettingsView: View {
 
                     HStack {
                         TextField("新增支付方式", text: $newPayment)
+                            .focused($focusedField, equals: .newPayment)
                         Button("添加") {
                             let name = newPayment.trimmingCharacters(in: .whitespacesAndNewlines)
                             if !name.isEmpty, !settings.paymentMethods.contains(name) {
@@ -57,8 +69,9 @@ struct SettingsView: View {
                             TextField("名称",
                                       text: Binding(get: { settings.refundPlatforms[index] },
                                                     set: { settings.refundPlatforms[index] = $0 }))
+                                .focused($focusedField, equals: .refund(index))
                             Button {
-                                dismissKeyboard()
+                                focusedField = nil
                                 settings.refundPlatforms.remove(at: index)
                             } label: {
                                 Image(systemName: "trash")
@@ -70,6 +83,7 @@ struct SettingsView: View {
 
                     HStack {
                         TextField("新增退税平台", text: $newRefund)
+                            .focused($focusedField, equals: .newRefund)
                         Button("添加") {
                             let name = newRefund.trimmingCharacters(in: .whitespacesAndNewlines)
                             if !name.isEmpty, !settings.refundPlatforms.contains(name) {
@@ -83,7 +97,12 @@ struct SettingsView: View {
             }
             .navigationTitle("设置")
             .scrollDismissesKeyboard(.interactively)
-            .keyboardDoneButton()
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { focusedField = nil }
+                }
+            }
         }
     }
 }

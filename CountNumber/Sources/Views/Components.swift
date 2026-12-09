@@ -1,5 +1,16 @@
 import SwiftUI
 
+enum Money {
+    /// 日元金额，避免和人民币的 ¥ 混淆
+    static func yen(_ value: Int) -> String {
+        "\(value.formatted()) 日元"
+    }
+
+    static func rmb(_ value: Double) -> String {
+        String(format: "%.2f 元", value)
+    }
+}
+
 struct BatchRow: View {
     let batch: ShoppingBatch
 
@@ -18,16 +29,21 @@ struct BatchRow: View {
                         .background(Color.green.opacity(0.15), in: Capsule())
                 }
             }
-            HStack(spacing: 6) {
-                Text(batch.createdAt.formatted(date: .numeric, time: .shortened))
+
+            HStack(spacing: 4) {
+                Text(batch.createdAt.formatted(date: .abbreviated, time: .shortened))
+                Text("·")
+                Text(batch.paymentMethod.isEmpty ? "未选支付" : batch.paymentMethod)
                 Text("·")
                 Text("\(batch.items.count) 种 / \(batch.pieceCount) 件")
-                Spacer()
-                Text("¥\(batch.total.formatted())")
+                Spacer(minLength: 4)
+                Text(Money.yen(batch.total))
                     .fontWeight(.medium)
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
         }
         .padding(.vertical, 2)
     }
@@ -46,8 +62,8 @@ struct ItemRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text("¥\(item.subtotal.formatted())")
-                .font(.footnote.weight(.medium))
+            Text(Money.yen(item.subtotal))
+                .font(.caption.weight(.medium))
         }
     }
 }

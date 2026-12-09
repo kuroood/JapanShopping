@@ -76,7 +76,7 @@ struct ItemEditorView: View {
                 HStack {
                     Text("\(item.unitPrice.formatted()) × \(item.quantity)")
                     Spacer()
-                    Text("¥\(item.baseAmount.formatted())")
+                    Text(Money.yen(item.baseAmount))
                         .foregroundStyle(.secondary)
                 }
 
@@ -105,7 +105,7 @@ struct ItemEditorView: View {
                     Text("小计")
                         .fontWeight(.semibold)
                     Spacer()
-                    Text("¥\(item.subtotal.formatted())")
+                    Text(Money.yen(item.subtotal))
                         .fontWeight(.semibold)
                 }
             }
@@ -143,7 +143,7 @@ struct ItemEditorView: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 if let result = item.manualResult {
-                    Text("¥\(Int(result.rounded()).formatted())")
+                    Text(Money.yen(Int(result.rounded())))
                         .font(.footnote.weight(.semibold))
                 } else {
                     Text("表达式无效")

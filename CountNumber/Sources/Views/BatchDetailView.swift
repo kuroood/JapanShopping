@@ -11,12 +11,7 @@ struct BatchDetailView: View {
         Form {
             Section("店铺") {
                 TextField("店铺名称", text: $batch.storeName)
-                HStack {
-                    Text("时间")
-                    Spacer()
-                    Text(batch.createdAt.formatted(date: .numeric, time: .shortened))
-                        .foregroundStyle(.secondary)
-                }
+                DatePicker("时间", selection: $batch.createdAt)
             }
 
             Section("商品") {
@@ -62,7 +57,7 @@ struct BatchDetailView: View {
                 HStack {
                     Text("约人民币")
                     Spacer()
-                    Text(String(format: "≈ ¥%.2f", Double(batch.total) * settings.exchangeRate))
+                    Text(Money.rmb(Double(batch.total) * settings.exchangeRate))
                         .foregroundStyle(.secondary)
                 }
                 .font(.footnote)
@@ -89,7 +84,7 @@ struct BatchDetailView: View {
             Text(title)
                 .fontWeight(bold ? .semibold : .regular)
             Spacer()
-            Text((negative && value > 0 ? "−" : "") + "¥\(value.formatted())")
+            Text((negative && value > 0 ? "−" : "") + Money.yen(value))
                 .fontWeight(bold ? .semibold : .regular)
                 .foregroundStyle(negative && value > 0 ? Color.red : Color.primary)
         }
