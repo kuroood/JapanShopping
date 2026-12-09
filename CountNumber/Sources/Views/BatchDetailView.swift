@@ -41,13 +41,28 @@ struct BatchDetailView: View {
             }
 
             Section("退税") {
-                Toggle("退税已完成", isOn: $batch.refundCompleted)
-                Picker("退税平台", selection: $batch.refundPlatform) {
-                    Text("未选择").tag("")
-                    ForEach(settings.refundPlatforms, id: \.self) { platform in
-                        Text(platform).tag(platform)
+                Toggle("已申请退税", isOn: $batch.refundApplied)
+                if batch.refundApplied {
+                    Picker("退税平台", selection: $batch.refundPlatform) {
+                        Text("未选择").tag("")
+                        ForEach(settings.refundPlatforms, id: \.self) { platform in
+                            Text(platform).tag(platform)
+                        }
                     }
                 }
+
+                Toggle("退税已到账", isOn: $batch.refundReceived)
+                if batch.refundReceived {
+                    Picker("退税方式", selection: $batch.refundMethod) {
+                        Text("未选择").tag("")
+                        ForEach(settings.refundMethods, id: \.self) { method in
+                            Text(method).tag(method)
+                        }
+                    }
+                }
+            }
+            .onChange(of: batch.refundReceived) { received in
+                if received { batch.refundApplied = true }
             }
 
             Section("合计") {

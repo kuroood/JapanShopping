@@ -37,11 +37,21 @@ struct BatchRow: View {
             HStack(spacing: 6) {
                 tag(batch.paymentMethod.isEmpty ? "未选支付" : batch.paymentMethod,
                     color: .blue)
-                if batch.refundCompleted {
-                    tag("已退税", color: .green)
+
+                if batch.refundApplied {
+                    tag("已申请退税", color: .orange)
+                    if !batch.refundPlatform.isEmpty {
+                        tag(batch.refundPlatform, color: .orange)
+                    }
                 }
-                if !batch.refundPlatform.isEmpty {
-                    tag(batch.refundPlatform, color: .orange)
+                if batch.refundReceived {
+                    tag("退税已到账", color: .green)
+                    if !batch.refundMethod.isEmpty {
+                        tag(batch.refundMethod, color: .green)
+                    }
+                }
+                if !batch.refundApplied && !batch.refundReceived {
+                    tag("未退税", color: .gray)
                 }
             }
         }
@@ -62,17 +72,49 @@ struct ItemRow: View {
     let item: ShoppingItem
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 10) {
             ThumbnailView(fileName: item.imageFileName)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name.isEmpty ? "商品" : item.name)
-                Text(item.formulaText)
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(item.name.isEmpty ? "商品" : item.name)
+                    Spacer(minLength: 6)
+                    Text(Money.yen(item.subtotal))
+                        .font(.subheadline.weight(.semibold))
+                }
+
+                Text("单价 \(Money.yen(item.unitPrice)) × \(item.quantity) 个")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                Text(discountLine)
+                    .font(.caption)
+                    .foregroundStyle(item.effectiveDiscount > 0 ? Color.orange : Color.secondary)
+
+                if item.useManualExpression, !item.expression.isEmpty {
+                    Text("计算式 \(item.expression)")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                } else if item.effectiveDiscount > 0 {
+                    Text(item.formulaText)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
             }
-            Spacer()
-            Text(Money.yen(item.subtotal))
-                .font(.caption.weight(.medium))
+        }
+        .padding(.vertical, 2)
+    }
+
+    private var discountLine: String {
+        if item.useManualExpression {
+            return "折扣 −\(Money.yen(item.effectiveDiscount))"
+        }
+        guard item.discountValue > 0 else { return "无折扣" }
+        switch item.discountType {
+        case .amount:
+            return "折扣 −\(Money.yen(item.discountAmount))"
+        case .percent:
+            return "折扣 \(item.discountValue.formatted())% · −\(Money.yen(item.discountAmount))"
         }
     }
 }

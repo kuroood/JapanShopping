@@ -16,7 +16,8 @@ struct SummaryView: View {
     private var totalDiscount: Int { store.batches.reduce(0) { $0 + $1.discountTotal } }
     private var totalPaid: Int { store.batches.reduce(0) { $0 + $1.total } }
     private var totalPieces: Int { store.batches.reduce(0) { $0 + $1.pieceCount } }
-    private var refundedCount: Int { store.batches.filter(\.refundCompleted).count }
+    private var appliedCount: Int { store.batches.filter(\.refundApplied).count }
+    private var receivedCount: Int { store.batches.filter(\.refundReceived).count }
 
     private var storeGroups: [GroupSummary] {
         grouped { $0.storeName.isEmpty ? "未命名店铺" : $0.storeName }
@@ -63,7 +64,8 @@ struct SummaryView: View {
                         row("折扣合计", "−" + Money.yen(totalDiscount))
                         row("实付合计", Money.yen(totalPaid), bold: true)
                         row("约人民币", Money.rmb(Double(totalPaid) * settings.exchangeRate))
-                        row("已退税批次", "\(refundedCount)/\(store.batches.count)")
+                        row("已申请退税", "\(appliedCount)/\(store.batches.count)")
+                        row("退税已到账", "\(receivedCount)/\(store.batches.count)")
                     }
 
                     Section("按店铺") {

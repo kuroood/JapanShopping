@@ -4,14 +4,17 @@ struct SettingsView: View {
     @EnvironmentObject private var settings: SettingsStore
     @State private var newPayment = ""
     @State private var newRefund = ""
+    @State private var newRefundMethod = ""
     @FocusState private var focusedField: Field?
 
     private enum Field: Hashable {
         case rate
         case payment(Int)
         case refund(Int)
+        case refundMethod(Int)
         case newPayment
         case newRefund
+        case newRefundMethod
     }
 
     var body: some View {
@@ -90,6 +93,38 @@ struct SettingsView: View {
                                 settings.refundPlatforms.append(name)
                             }
                             newRefund = ""
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+
+                Section("退税方式") {
+                    ForEach(settings.refundMethods.indices, id: \.self) { index in
+                        HStack {
+                            TextField("名称",
+                                      text: Binding(get: { settings.refundMethods[index] },
+                                                    set: { settings.refundMethods[index] = $0 }))
+                                .focused($focusedField, equals: .refundMethod(index))
+                            Button {
+                                focusedField = nil
+                                settings.refundMethods.remove(at: index)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+
+                    HStack {
+                        TextField("新增退税方式", text: $newRefundMethod)
+                            .focused($focusedField, equals: .newRefundMethod)
+                        Button("添加") {
+                            let name = newRefundMethod.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !name.isEmpty, !settings.refundMethods.contains(name) {
+                                settings.refundMethods.append(name)
+                            }
+                            newRefundMethod = ""
                         }
                         .buttonStyle(.borderless)
                     }

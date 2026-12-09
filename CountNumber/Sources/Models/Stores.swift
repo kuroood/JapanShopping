@@ -1,6 +1,10 @@
 import Combine
 import Foundation
 
+private let defaultPaymentMethods = ["现金", "信用卡", "银联", "Suica", "支付宝", "微信"]
+private let defaultRefundPlatforms = ["店内免税", "Global Blue", "机场退税"]
+private let defaultRefundMethods = ["现金", "退回信用卡", "支付宝"]
+
 @MainActor
 final class ShoppingStore: ObservableObject {
     @Published var batches: [ShoppingBatch] = [] {
@@ -54,15 +58,15 @@ final class ShoppingStore: ObservableObject {
 
 @MainActor
 final class SettingsStore: ObservableObject {
-    @Published var paymentMethods: [String] = [
-        "现金", "信用卡", "银联", "Suica", "支付宝", "微信"
-    ] {
+    @Published var paymentMethods: [String] = defaultPaymentMethods {
         didSet { save() }
     }
 
-    @Published var refundPlatforms: [String] = [
-        "店内免税", "Global Blue", "机场退税"
-    ] {
+    @Published var refundPlatforms: [String] = defaultRefundPlatforms {
+        didSet { save() }
+    }
+
+    @Published var refundMethods: [String] = defaultRefundMethods {
         didSet { save() }
     }
 
@@ -79,7 +83,27 @@ final class SettingsStore: ObservableObject {
     private struct SettingsData: Codable {
         var paymentMethods: [String]
         var refundPlatforms: [String]
+        var refundMethods: [String]
         var exchangeRate: Double
+
+        private enum CodingKeys: String, CodingKey {
+            case paymentMethods, refundPlatforms, refundMethods, exchangeRate
+        }
+
+        init(paymentMethods: [String], refundPlatforms: [String], refundMethods: [String], exchangeRate: Double) {
+            self.paymentMethods = paymentMethods
+            self.refundPlatforms = refundPlatforms
+            self.refundMethods = refundMethods
+            self.exchangeRate = exchangeRate
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            paymentMethods = try container.decodeIfPresent([String].self, forKey: .paymentMethods) ?? defaultPaymentMethods
+            refundPlatforms = try container.decodeIfPresent([String].self, forKey: .refundPlatforms) ?? defaultRefundPlatforms
+            refundMethods = try container.decodeIfPresent([String].self, forKey: .refundMethods) ?? defaultRefundMethods
+            exchangeRate = try container.decodeIfPresent(Double.self, forKey: .exchangeRate) ?? 0.048
+        }
     }
 
     init() {
@@ -89,6 +113,7 @@ final class SettingsStore: ObservableObject {
     private func save() {
         let data = SettingsData(paymentMethods: paymentMethods,
                                 refundPlatforms: refundPlatforms,
+                                refundMethods: refundMethods,
                                 exchangeRate: exchangeRate)
         guard let encoded = try? JSONEncoder().encode(data) else { return }
         try? encoded.write(to: fileURL, options: .atomic)
@@ -99,6 +124,7 @@ final class SettingsStore: ObservableObject {
               let decoded = try? JSONDecoder().decode(SettingsData.self, from: data) else { return }
         paymentMethods = decoded.paymentMethods
         refundPlatforms = decoded.refundPlatforms
+        refundMethods = decoded.refundMethods
         exchangeRate = decoded.exchangeRate
     }
 }
