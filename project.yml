@@ -1,0 +1,38 @@
+name: CountNumber
+options:
+  bundleIdPrefix: com.local
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+
+targets:
+  CountNumber:
+    type: application
+    platform: iOS
+    sources:
+      - path: CountNumber/Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.countnumber
+        PRODUCT_NAME: CountNumber
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: CountNumber/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+
+schemes:
+  CountNumber:
+    build:
+      targets:
+        CountNumber: all
+    run:
+      config: Debug
+    archive:
+      config: Release
