@@ -15,37 +15,46 @@ struct BatchRow: View {
     let batch: ShoppingBatch
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(batch.storeName.isEmpty ? "未命名店铺" : batch.storeName)
                     .font(.headline)
-                Spacer()
-                if batch.refundCompleted {
-                    Text("已退税")
-                        .font(.caption2)
-                        .foregroundStyle(.green)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.green.opacity(0.15), in: Capsule())
-                }
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(Money.yen(batch.total))
+                    .font(.subheadline.weight(.semibold))
+                    .layoutPriority(1)
             }
 
-            HStack(spacing: 4) {
-                Text(batch.createdAt.formatted(date: .abbreviated, time: .shortened))
-                Text("·")
-                Text(batch.paymentMethod.isEmpty ? "未选支付" : batch.paymentMethod)
+            HStack(spacing: 6) {
+                Text(batch.createdAt.formatted(date: .numeric, time: .shortened))
                 Text("·")
                 Text("\(batch.items.count) 种 / \(batch.pieceCount) 件")
-                Spacer(minLength: 4)
-                Text(Money.yen(batch.total))
-                    .fontWeight(.medium)
             }
             .font(.caption)
             .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+
+            HStack(spacing: 6) {
+                tag(batch.paymentMethod.isEmpty ? "未选支付" : batch.paymentMethod,
+                    color: .blue)
+                if batch.refundCompleted {
+                    tag("已退税", color: .green)
+                }
+                if !batch.refundPlatform.isEmpty {
+                    tag(batch.refundPlatform, color: .orange)
+                }
+            }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
+    }
+
+    private func tag(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.caption2)
+            .foregroundStyle(color)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(color.opacity(0.12), in: Capsule())
     }
 }
 
