@@ -5,8 +5,14 @@ struct ItemEditorView: View {
     @Binding var item: ShoppingItem
 
     @State private var image: UIImage?
-    @State private var showCamera = false
-    @State private var showLibrary = false
+    @State private var pickerSource: PickerSource?
+
+    private enum PickerSource: String, Identifiable {
+        case camera
+        case library
+
+        var id: String { rawValue }
+    }
 
     private let calcKeys: [[String]] = [
         ["7", "8", "9", "÷"],
@@ -30,10 +36,10 @@ struct ItemEditorView: View {
                 HStack {
                     Button("拍照") {
                         if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                            showCamera = true
+                            pickerSource = .camera
                         }
                     }
-                    Button("从相册选择") { showLibrary = true }
+                    Button("从相册选择") { pickerSource = .library }
                     Spacer()
                     if item.imageFileName != nil {
                         Button("删除照片", role: .destructive) {
@@ -43,6 +49,7 @@ struct ItemEditorView: View {
                         }
                     }
                 }
+                .buttonStyle(.borderless)
             }
 
             Section("商品") {
@@ -105,6 +112,8 @@ struct ItemEditorView: View {
         }
         .navigationTitle(item.name.isEmpty ? "商品" : item.name)
         .navigationBarTitleDisplayMode(.inline)
+        .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneButton()
         .onAppear {
             if image == nil, let name = item.imageFileName {
                 image = ImageStore.load(name)
@@ -115,11 +124,10 @@ struct ItemEditorView: View {
                 item.expression = "\(item.unitPrice)*\(item.quantity)"
             }
         }
-        .sheet(isPresented: $showCamera) {
-            ImagePicker(sourceType: .camera) { picked in save(picked) }
-        }
-        .sheet(isPresented: $showLibrary) {
-            ImagePicker(sourceType: .photoLibrary) { picked in save(picked) }
+        .sheet(item: $pickerSource) { source in
+            ImagePicker(sourceType: source == .camera ? .camera : .photoLibrary) { picked in
+                save(picked)
+            }
         }
     }
 

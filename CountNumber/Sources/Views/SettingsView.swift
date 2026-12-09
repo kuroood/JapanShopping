@@ -22,10 +22,21 @@ struct SettingsView: View {
                 }
 
                 Section("支付方式") {
-                    ForEach(settings.paymentMethods, id: \.self) { method in
-                        Text(method)
+                    ForEach(settings.paymentMethods.indices, id: \.self) { index in
+                        HStack {
+                            TextField("名称",
+                                      text: Binding(get: { settings.paymentMethods[index] },
+                                                    set: { settings.paymentMethods[index] = $0 }))
+                            Button {
+                                dismissKeyboard()
+                                settings.paymentMethods.remove(at: index)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                            }
+                            .buttonStyle(.borderless)
+                        }
                     }
-                    .onDelete { settings.paymentMethods.remove(atOffsets: $0) }
 
                     HStack {
                         TextField("新增支付方式", text: $newPayment)
@@ -36,14 +47,26 @@ struct SettingsView: View {
                             }
                             newPayment = ""
                         }
+                        .buttonStyle(.borderless)
                     }
                 }
 
                 Section("退税平台") {
-                    ForEach(settings.refundPlatforms, id: \.self) { platform in
-                        Text(platform)
+                    ForEach(settings.refundPlatforms.indices, id: \.self) { index in
+                        HStack {
+                            TextField("名称",
+                                      text: Binding(get: { settings.refundPlatforms[index] },
+                                                    set: { settings.refundPlatforms[index] = $0 }))
+                            Button {
+                                dismissKeyboard()
+                                settings.refundPlatforms.remove(at: index)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                            }
+                            .buttonStyle(.borderless)
+                        }
                     }
-                    .onDelete { settings.refundPlatforms.remove(atOffsets: $0) }
 
                     HStack {
                         TextField("新增退税平台", text: $newRefund)
@@ -54,10 +77,13 @@ struct SettingsView: View {
                             }
                             newRefund = ""
                         }
+                        .buttonStyle(.borderless)
                     }
                 }
             }
             .navigationTitle("设置")
+            .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
         }
     }
 }

@@ -77,6 +77,8 @@ struct BatchDetailView: View {
         }
         .navigationTitle(batch.storeName.isEmpty ? "未命名店铺" : batch.storeName)
         .navigationBarTitleDisplayMode(.inline)
+        .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneButton()
     }
 
     private func totalRow(_ title: String,
